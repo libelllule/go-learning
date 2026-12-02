@@ -15,6 +15,7 @@ var mtx = sync.Mutex{}
 func payHandler(w http.ResponseWriter, r *http.Request) {
 	httpRequestBody, err := io.ReadAll(r.Body)
 	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
 		msg := "fail to read HTTP request body:" + err.Error()
 		fmt.Println(msg)
 		_, err = w.Write([]byte(msg))
@@ -26,6 +27,7 @@ func payHandler(w http.ResponseWriter, r *http.Request) {
 	httpRequestBodyString := string(httpRequestBody)          // зачем сначала в сторку преобразовывать а потом только в число
 	paymentAmount, err := strconv.Atoi(httpRequestBodyString) // здесь используется одно из свойств := то что не все переменные должны быть новыми err мы просто перезаписываем? я где то читала что это не очень идиоматичнр
 	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		msg := "faild to convert HTTP body to integer:" + err.Error()
 		fmt.Println(msg)
 		_, err = w.Write([]byte(msg))
@@ -50,6 +52,7 @@ func payHandler(w http.ResponseWriter, r *http.Request) {
 func saveHandler(w http.ResponseWriter, r *http.Request) {
 	httpRequestBody, err := io.ReadAll(r.Body)
 	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
 		msg := "fail to read HTTP request body:" + err.Error()
 		fmt.Println(msg)
 		_, err = w.Write([]byte(msg))
@@ -61,6 +64,7 @@ func saveHandler(w http.ResponseWriter, r *http.Request) {
 	httpRequestBodyString := string(httpRequestBody)
 	saveAmount, err := strconv.Atoi(httpRequestBodyString)
 	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		msg := "faild to convert HTTP body to integer:" + err.Error()
 		fmt.Println(msg)
 		_, err = w.Write([]byte(msg))
