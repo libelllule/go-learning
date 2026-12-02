@@ -13,6 +13,15 @@ var bank = 0
 var mtx = sync.Mutex{}
 
 func payHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("HTTP method: ", r.Method)
+	if r.Method != http.MethodPatch {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	//у входящего http запроса берем поле Header типа map
+	for key, value := range r.Header { // здесь зашита всякая служебная информация
+		fmt.Println("k: ", key, "v: ", value)
+	}
 	httpRequestBody, err := io.ReadAll(r.Body)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
