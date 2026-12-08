@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"sync"
 )
@@ -31,19 +30,13 @@ var mtx = sync.Mutex{}
 var money = 1000
 var paymentHistory = make([]Payment, 0) // это создется слайд длинной и размерностью ноль?
 func payHandler(w http.ResponseWriter, r *http.Request) { // если написать wr автоматически подставится
-	httpRequestBody, err := io.ReadAll(r.Body)
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
 	var payment Payment
-	if err := json.Unmarshal(httpRequestBody, &payment); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&payment); err != nil {
 		fmt.Println("err:", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 	payment.Println()
-
 	mtx.Lock()
 	defer mtx.Unlock()
 	if money-payment.USD >= 0 {
