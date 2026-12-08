@@ -1,11 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
-	"strconv"
-	"strings"
 	"sync"
 )
 
@@ -20,6 +19,14 @@ type Payment struct { // клиент должен передавать сраз
 	Address string `json:"address"`
 }
 
+func (p Payment) Println() {
+	fmt.Println("Description:", p.Description)
+	fmt.Println("USD:", p.USD)
+	fmt.Println("FullName:", p.FullName)
+	fmt.Println("Address:", p.Address)
+
+}
+
 var mtx = sync.Mutex{}
 var money = 1000
 var paymentHistory = make([]Payment, 0) // это создется слайд длинной и размерностью ноль?
@@ -29,25 +36,18 @@ func payHandler(w http.ResponseWriter, r *http.Request) { // если напис
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	httpRequestBodyString := string(httpRequestBody)       // зачем в строку переводить было в прошлых серверах
-	parts := strings.SplitN(httpRequestBodyString, ",", 2) // слайс строк
-	if len(parts) != 2 {
-		w.WriteHeader(http.StatusBadRequest)
+	var payment Payment
+	if err := json.Unmarshal(httpRequestBody, &payment); err != nil {
+		fmt.Println("err:", err)
+		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	usd, err := strconv.Atoi(parts[0])
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		return
-	}
-	payment := Payment{
-		Description: parts[1],
-		USD:         usd,
-	}
+	payment.Println()
+
 	mtx.Lock()
 	defer mtx.Unlock()
-	if money-usd >= 0 {
-		money -= usd
+	if money-payment.USD >= 0 {
+		money -= payment.USD
 	}
 	paymentHistory = append(paymentHistory, payment)
 	fmt.Println("money:", money)
