@@ -4,32 +4,48 @@ type List struct {
 	tasks map[string]Task
 }
 
-func NewList() *List { // почему не метод как для задачи например
+func NewList() *List { // функция конструктор с префиксом New
 	return &List{
 		tasks: make(map[string]Task),
 	}
 }
-func (l *List) AddTasks(task Task) {
-	l.tasks[task.Title] = task // перезапись
+func (l *List) AddTasks(task Task) error {
+	if _, ok := l.tasks[task.Title]; ok {
+		return ErrTaskAlreadyExists
+	}
+	l.tasks[task.Title] = task
+	return nil
 }
-func (l *List) ListTasks() map[string]Task {
-	return l.tasks // почему так делать нельзя
+func (l *List) ListTasks() map[string]Task { // мы сздем поле tasks приватным, но через метод разрешила дюбому его изменять (так ка возвращаю указатель на одну и ту же область памяти)
+	tmp := make(map[string]Task, len(l.tasks))
+	for k, v := range l.tasks {
+		tmp[k] = v
+	}
+	return tmp
 }
-
-func (l *List) DoneTask(title string) string {
+func (l *List) ListNotCompletedTasks() map[string]Task {
+	notCompletedTasks := make(map[string]Task)
+	for title, task := range l.tasks {
+		if !task.IsCompleted {
+			notCompletedTasks[title] = task
+		}
+	}
+	return notCompletedTasks
+}
+func (l *List) CompleteTask(title string) error {
 	task, ok := l.tasks[title]
 	if !ok {
-		return taskNotFound
+		return ErrTaskNotFound
 	}
-	task.Done()
+	task.Complete()
 	l.tasks[title] = task
-	return "" // зачем
+	return nil
 }
-func (l *List) DeleteTask(title string) string {
+func (l *List) DeleteTask(title string) error {
 	_, ok := l.tasks[title]
 	if !ok {
-		return taskNotFound
+		return ErrTaskNotFound
 	}
-	delete(l.tasks, title) // что за функция она стандартная?
-	return ""              // почему это возвращаем
+	delete(l.tasks, title)
+	return nil
 }

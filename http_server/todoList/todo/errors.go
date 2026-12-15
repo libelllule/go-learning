@@ -1,3 +1,8 @@
 package todo
 
-var taskNotFound string = "задача не найдена"
+import "errors"
+
+var (
+	ErrTaskNotFound      = errors.New("task not found")
+	ErrTaskAlreadyExists = errors.New("task already exists")
+)
