@@ -5,6 +5,9 @@ import (
 	"restapi/todo"
 )
 
+/*
+Структура позволяет всем хэндлерам получать доступ к общему списку задач без глобальных переменных.
+*/
 type HTTPHandlers struct {
 	todoList *todo.List
 }
@@ -31,5 +34,90 @@ failed:
   - response body: JSON with error + time
 */
 func (h *HTTPHandlers) HandleCreateTask(w http.ResponseWriter, r *http.Request) {
+
+}
+
+/*
+pattern: /tasks/{title}
+method: GET
+info: pattern
+
+succeed:
+  - status code: 200 OK
+  - response body: JSON represent found task
+
+failed:
+  - status code: 400, 404, 500 ...
+  - response body: JSON with error + time
+*/
+func (h *HTTPHandlers) HandleGetTask(w http.ResponseWriter, r *http.Request) {
+
+}
+
+/*
+pattern: /tasks/
+method: GET
+info: -
+
+succeed:
+  - status code: 200 OK
+  - response body: JSON represent found tasks
+
+failed:
+  - status code: 400, 500 ...
+  - response body: JSON with error + time
+*/
+func (h *HTTPHandlers) HandleGetAllTask(w http.ResponseWriter, r *http.Request) {
+
+}
+
+/*
+pattern: /tasks?completed=true
+method: GET
+info: qurry params
+
+succeed:
+  - status code: 200 OK
+  - response body: JSON represent found tasks
+
+failed:
+  - status code: 400, 500 ...
+  - response body: JSON with error + time
+*/
+func (h *HTTPHandlers) HandleGetAllUncompletedTask() {
+
+}
+
+/*
+pattern: /tasks/{title}
+method: PATCH
+info: pattern + JSON in request body
+
+succeed:
+  - status code: 200 OK
+  - response body: JSON represent changed task
+
+failed:
+  - status code: 400, 409, 500 ...
+  - response body: JSON with error + time
+*/
+func (h *HTTPHandlers) HandleCompleteTask() {
+
+}
+
+/*
+pattern: /tasks/{title}
+method: DELETE
+info: pattern
+
+succeed:
+  - status code: 204 No Content
+  - response body: -
+
+failed:
+  - status code: 400, 404, 500 ...
+  - response body: JSON with error + time
+*/
+func (h *HTTPHandlers) HandleDeleteTask() {
 
 }
