@@ -84,7 +84,7 @@ failed:
   - status code: 400, 500 ...
   - response body: JSON with error + time
 */
-func (h *HTTPHandlers) HandleGetAllUncompletedTask() {
+func (h *HTTPHandlers) HandleGetAllUncompletedTask(w http.ResponseWriter, r *http.Request) {
 
 }
 
@@ -101,7 +101,7 @@ failed:
   - status code: 400, 409, 500 ...
   - response body: JSON with error + time
 */
-func (h *HTTPHandlers) HandleCompleteTask() {
+func (h *HTTPHandlers) HandleCompleteTask(w http.ResponseWriter, r *http.Request) {
 
 }
 
@@ -118,6 +118,6 @@ failed:
   - status code: 400, 404, 500 ...
   - response body: JSON with error + time
 */
-func (h *HTTPHandlers) HandleDeleteTask() {
+func (h *HTTPHandlers) HandleDeleteTask(w http.ResponseWriter, r *http.Request) {
 
 }
