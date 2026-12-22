@@ -16,6 +16,14 @@ func (l *List) AddTasks(task Task) error {
 	l.tasks[task.Title] = task
 	return nil
 }
+
+func (l *List) GetTask(title string) (Task, error) {
+	task, ok := l.tasks[title]
+	if !ok {
+		return Task{}, ErrTaskNotFound
+	}
+	return task, nil
+}
 func (l *List) ListTasks() map[string]Task { // мы сздем поле tasks приватным, но через метод разрешила дюбому его изменять (так ка возвращаю указатель на одну и ту же область памяти)
 	tmp := make(map[string]Task, len(l.tasks))
 	for k, v := range l.tasks {
@@ -23,14 +31,14 @@ func (l *List) ListTasks() map[string]Task { // мы сздем поле tasks �
 	}
 	return tmp
 }
-func (l *List) ListNotCompletedTasks() map[string]Task {
-	notCompletedTasks := make(map[string]Task)
+func (l *List) ListUnCompletedTasks() map[string]Task {
+	uncompletedTasks := make(map[string]Task)
 	for title, task := range l.tasks {
 		if !task.IsCompleted {
-			notCompletedTasks[title] = task
+			uncompletedTasks[title] = task
 		}
 	}
-	return notCompletedTasks
+	return uncompletedTasks
 }
 func (l *List) CompleteTask(title string) error {
 	task, ok := l.tasks[title]
@@ -38,6 +46,15 @@ func (l *List) CompleteTask(title string) error {
 		return ErrTaskNotFound
 	}
 	task.Complete()
+	l.tasks[title] = task
+	return nil
+}
+func (l *List) UnCompleteTask(title string) error {
+	task, ok := l.tasks[title]
+	if !ok {
+		return ErrTaskNotFound
+	}
+	task.UnComplete()
 	l.tasks[title] = task
 	return nil
 }

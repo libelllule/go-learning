@@ -27,3 +27,8 @@ func (t *Task) Complete() {
 	t.IsCompleted = true
 	t.CompletedAt = &completedTime // зачем мы все таки работем с адресом
 }
+
+func (t *Task) UnComplete() {
+	t.IsCompleted = false
+	t.CompletedAt = nil
+}
