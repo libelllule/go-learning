@@ -185,16 +185,26 @@ func (h *HTTPHandlers) HandleCompleteTask(w http.ResponseWriter, r *http.Request
 		return
 	}
 	title := mux.Vars(r)["title"]
+	var (
+		changedTask todo.Task
+		err         error
+	)
 	if comleteDTO.Complete {
-		if err := h.todoList.CompleteTask(title); err != nil {
-			writeErrorResponse(w, err)
-			return
-		}
+		changedTask, err = h.todoList.CompleteTask(title)
 	} else {
-		if err := h.todoList.UnCompleteTask(title); err != nil {
-			writeErrorResponse(w, err)
-			return
-		}
+		changedTask, err = h.todoList.UnCompleteTask(title)
+	}
+	if err != nil {
+		writeErrorResponse(w, err)
+		return
+	}
+	b, err := json.MarshalIndent(changedTask, "", "    ")
+	if err != nil {
+		panic(err)
+	}
+	if _, err := w.Write(b); err != nil {
+		fmt.Println("failed to write http response:", err)
+		return
 	}
 }
 
@@ -217,6 +227,7 @@ func (h *HTTPHandlers) HandleDeleteTask(w http.ResponseWriter, r *http.Request) 
 		writeErrorResponse(w, err)
 		return
 	}
+	w.WriteHeader(http.StatusNoContent)
 
 }
 
